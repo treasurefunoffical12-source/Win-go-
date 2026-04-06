@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Win-Go Professional | Color Prediction</title>
+    <style>
+        /* --- CSS DESIGN --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: #121212; color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        
+        .container { background: #1e1e1e; width: 100%; max-width: 400px; padding: 20px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center; border: 1px solid #333; }
+        
+        h2 { color: #ffcc00; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 2px; }
+        
+        .wallet-card { background: linear-gradient(135deg, #333, #111); padding: 15px; border-radius: 15px; margin-bottom: 20px; border-left: 5px solid #ffcc00; }
+        .wallet-balance { font-size: 24px; font-weight: bold; color: #00ff00; }
+
+        .timer-box { background: #262626; padding: 20px; border-radius: 15px; margin-bottom: 20px; position: relative; }
+        .timer-title { font-size: 14px; color: #bbb; margin-bottom: 5px; }
+        #timer { font-size: 42px; font-weight: bold; color: #ff3e3e; }
+
+        .btn-group { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        button { border: none; padding: 15px 5px; border-radius: 10px; color: white; font-weight: bold; cursor: pointer; transition: 0.3s; font-size: 16px; }
+        .green { background: #4CAF50; box-shadow: 0 4px #2e7d32; }
+        .violet { background: #9c27b0; box-shadow: 0 4px #7b1fa2; }
+        .red { background: #f44336; box-shadow: 0 4px #c62828; }
+        button:active { transform: translateY(4px); box-shadow: none; }
+
+        .history { background: #262626; padding: 15px; border-radius: 15px; text-align: left; }
+        .history h4 { border-bottom: 1px solid #444; padding-bottom: 5px; margin-bottom: 10px; color: #ffcc00; }
+        .record { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed #444; font-size: 14px; }
+        .win-tag { font-weight: bold; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; }
+
+        #status-msg { margin: 10px 0; font-weight: bold; height: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>WIN-GO</h2>
+    
+    <div class="wallet-card">
+        <p style="font-size: 12px; color: #aaa;">उपलब्ध बैलेंस (Balance)</p>
+        <div class="wallet-balance">₹ <span id="balance">1000.00</span></div>
+    </div>
+
+    <div class="timer-box">
+        <p class="timer-title">अगला राउंड शुरू होने में समय</p>
+        <div id="timer">00:30</div>
+    </div>
+
+    <div id="status-msg" style="color: #ffcc00;"></div>
+
+    <div class="btn-group">
+        <button class="green" onclick="placeBet('Green')">Green</button>
+        <button class="violet" onclick="placeBet('Violet')">Violet</button>
+        <button class="red" onclick="placeBet('Red')">Red</button>
+    </div>
+
+    <div class="history">
+        <h4>गेम हिस्ट्री (Record)</h4>
+        <div id="history-list">
+            <div class="record"><span>Round #102</span> <span class="win-tag" style="color: #4CAF50;">Green</span></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    /* --- JAVASCRIPT LOGIC --- */
+    let balance = 1000.00;
+    let timeLeft = 30;
+    let currentBet = null;
+    let roundNumber = 103;
+
+    // टाइमर फंक्शन
+    function startTimer() {
+        const timerDisplay = document.getElementById('timer');
+        const statusMsg = document.getElementById('status-msg');
+
+        setInterval(() => {
+            if (timeLeft <= 0) {
+                calculateResult();
+                timeLeft = 30;
+                roundNumber++;
+            } else {
+                timeLeft--;
+                if (timeLeft <= 5) {
+                    statusMsg.innerText = "बैटिंग बंद! रिजल्ट का इंतज़ार करें...";
+                    statusMsg.style.color = "red";
+                }
+            }
+            let s = timeLeft < 10 ? '0' + timeLeft : timeLeft;
+            timerDisplay.innerText = `00:${s}`;
+        }, 1000);
+    }
+
+    // बैट लगाने का फंक्शन
+    function placeBet(color) {
+        if (timeLeft <= 5) {
+            alert("इस राउंड के लिए समय समाप्त!");
+            return;
+        }
+        currentBet = color;
+        document.getElementById('status-msg').innerText = "आपने " + color + " पर ₹10 लगाए हैं!";
+        document.getElementById('status-msg').style.color = "#00ff00";
+    }
+
+    // रिजल्ट निकालने का फंक्शन
+    function calculateResult() {
+        const colors = ['Red', 'Green', 'Red', 'Green', 'Violet'];
+        const winColor = colors[Math.floor(Math.random() * colors.length)];
+        const balanceDisplay = document.getElementById('balance');
+        const historyList = document.getElementById('history-list');
+        const statusMsg = document.getElementById('status-msg');
+
+        // रिजल्ट चेक करना
+        if (currentBet === winColor) {
+            balance += 20; // ₹10 के बदले ₹20
+            statusMsg.innerText = "बधाई हो! आप जीत गए!";
+            statusMsg.style.color = "#00ff00";
+        } else if (currentBet !== null) {
+            balance -= 10;
+            statusMsg.innerText = "ओह! आप हार गए।";
+            statusMsg.style.color = "#f44336";
+        } else {
+            statusMsg.innerText = "रिजल्ट घोषित: " + winColor;
+            statusMsg.style.color = "#bbb";
+        }
+
+        // बैलेंस अपडेट
+        balanceDisplay.innerText = balance.toFixed(2);
+
+        // हिस्ट्री अपडेट
+        const newRecord = document.createElement('div');
+        newRecord.className = 'record';
+        newRecord.innerHTML = `<span>Round #${roundNumber}</span> <span class="win-tag" style="color: ${getColorHex(winColor)};">${winColor}</span>`;
+        historyList.prepend(newRecord);
+
+        // बैट रिसेट
+        currentBet = null;
+    }
+
+    function getColorHex(name) {
+        if(name === 'Green') return '#4CAF50';
+        if(name === 'Red') return '#f44336';
+        return '#9c27b0';
+    }
+
+    // गेम शुरू करें
+    startTimer();
+</script>
+
+</body>
+</html>
